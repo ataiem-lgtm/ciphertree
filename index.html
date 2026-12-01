@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CipherTree — конструктор цепочек шифров</title>
+<style>
+:root{--bg:#0a0e16;--p:#121a27;--p2:#172234;--line:#29384d;--txt:#eaf0fa;--muted:#91a1b8;--blue:#83adff;--green:#6ed6a8;--yellow:#f0c66e;--red:#ff858d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#172943 0,transparent 38%),var(--bg);color:var(--txt);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{background:#1d2b40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--blue)}button.primary{background:var(--blue);color:#081321;border-color:var(--blue);font-weight:700}.wrap{max-width:1180px;margin:auto;padding:22px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#83adff,#9b8aff);display:grid;place-items:center;color:#07111d;font-weight:900}.brand h1{margin:0;font-size:21px}.brand small{color:var(--muted)}.hero{padding:42px 0 28px;display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:center}.eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.8px;text-transform:uppercase;font-weight:bold}.hero h2{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-1.8px;margin:12px 0}.hero p,.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel,.method{background:var(--p);border:1px solid var(--line);border-radius:15px}.stat{padding:14px}.stat b{display:block;font-size:23px}.stat span{color:var(--muted);font-size:12px}.tabs{display:flex;gap:7px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:18px}.tabs button{background:transparent;border:0;border-radius:9px 9px 0 0;color:var(--muted);white-space:nowrap}.tabs button.active{background:var(--p);border:1px solid var(--line);border-bottom-color:var(--p);color:var(--txt)}.panel{padding:19px;margin-bottom:15px}.panel h3{margin:0 0 4px;font-size:17px}.desc{font-size:13px;color:var(--muted);margin:0 0 15px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px;flex:1}.field label{font-size:12px;color:var(--muted)}input,select,textarea{background:#0b121d;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;outline:none}textarea{min-height:115px;resize:vertical}.row{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.chain{min-height:68px;background:#0b121d;border:1px dashed #3a4b64;border-radius:11px;padding:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.node{background:#1b2d45;border:1px solid #385579;border-radius:9px;padding:8px 10px;font-size:13px}.arrow{color:var(--muted)}.empty{color:var(--muted);font-size:13px}.status{margin-top:11px;padding:10px 12px;background:#0b121d;border:1px solid var(--line);border-radius:9px;font-size:13px}.good{color:var(--green);border-color:#28664e}.mid{color:var(--yellow);border-color:#6b562b}.bad{color:var(--red);border-color:#703b43}.out{white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px;background:#0b121d;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.6 Consolas,monospace}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.method{padding:12px;background:#0d1521}.method b{display:block;font-size:13px}.method small{color:var(--muted)}.method button{width:100%;margin-top:9px;padding:7px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:14px;background:#0c1420;border:1px solid var(--line);border-radius:11px}.metric b{font-size:22px;display:block}.metric span{font-size:12px;color:var(--muted)}.bar{height:7px;background:#26344a;border-radius:8px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#83adff,#6ed6a8);width:54.5%}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);text-transform:uppercase}.notice{margin-top:12px;padding:11px 13px;border-left:3px solid var(--yellow);background:#1a1a1b;color:#c9c2ae;font-size:12px}.hide{display:none!important}.footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:1fr}.catalog{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:30px}}@media(max-width:450px){.catalog{grid-template-columns:1fr}.head nav{display:none}}
+#paramFields .field{min-width:150px;flex:1}#paramFields input,#paramFields select{min-width:120px;width:100%}#paramHint{max-width:100%;line-height:1.4}
+#protectionResult .rating{font-size:22px;font-weight:800;margin:8px 0}
+#protectionResult .rating.bad{color:#c64b45}#protectionResult .rating.doubt{color:#b7791f}#protectionResult .rating.good{color:#23845b}#protectionResult .rating.excellent{color:#2563b8}
+#protectionRecommendations ul{margin:8px 0 0;padding-left:20px}#protectionRecommendations li{margin:7px 0}
+</style>
+<style>
+:root{--bg:#eef1f5;--p:#fff;--p2:#f6f8fb;--line:#d9e0e9;--txt:#18263a;--muted:#718096;--blue:#2455a4;--green:#27845c;--yellow:#b47b1c;--red:#bd4c55}
+body{background:#edf1f5;color:var(--txt);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.42}
+.wrap{max-width:1440px;padding:0 34px 30px}
+.head{margin:0 -34px;padding:15px 34px;background:#14233b;color:#f4f7fc;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px #17263b20}
+.brand{gap:10px}.logo{width:30px;height:30px;border-radius:4px;background:#315c9d;color:#fff;font-size:12px}
+.brand h1{font-size:17px;letter-spacing:.3px}.brand small{color:#9eacc0;font-size:10px}
+.head button{background:transparent;border:0;color:#cbd5e3;border-radius:3px;padding:8px 12px;font-size:12px}
+.head button:hover{background:#243956;color:#fff}
+.compact-hero{display:grid;grid-template-columns:1.1fr 1.5fr auto;align-items:center;gap:30px;padding:26px 0 22px;border-bottom:1px solid #d5dde7;margin-bottom:20px}
+.eyebrow{font-size:9px;letter-spacing:2px;color:#6e7f97}
+.hero h2{font-size:clamp(23px,3vw,34px);font-weight:650;letter-spacing:-1.2px;margin:6px 0 0;line-height:1.1}
+.hero h2 span{color:#7b899c;font-weight:400}
+.hero-visual{display:flex;align-items:center;justify-content:center;gap:0;min-height:66px}
+.viz-node{width:44px;height:44px;border:1px solid #cbd5e2;background:#fff;color:#40516a;display:grid;place-items:center;font:600 12px/1 monospace;border-radius:50%;position:relative}
+.viz-node.active{background:#2455a4;color:#fff;border-color:#2455a4;box-shadow:0 0 0 5px #2455a41a}
+.viz-node.output{width:64px;border-radius:4px;background:#182b48;color:#fff;border-color:#182b48;font-size:9px}
+.hero-visual i{width:clamp(15px,3vw,48px);height:1px;background:#aab8c9;position:relative}
+.hero-visual i:after{content:"";position:absolute;right:0;top:-3px;border:3px solid transparent;border-right:0;border-left:5px solid #aab8c9}
+.hero-index{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:baseline;border-left:1px solid #d5dde7;padding-left:20px}
+.hero-index b{font-size:20px;font-weight:650;color:#1c3458}.hero-index small{font-size:8px;color:#8492a5;letter-spacing:1px}
+.tabs{gap:2px;border-bottom:1px solid #cfd8e4;margin:0 0 18px}
+.tabs button{font-size:12px;padding:11px 16px;color:#75849a;border-radius:0}
+.tabs button.active{background:transparent;border:0;border-bottom:2px solid #2455a4;color:#1c3458;font-weight:650}
+.panel,.stat,.method,.metric{background:#fff;border:1px solid #dce3ec;border-radius:4px;box-shadow:0 2px 7px #1c345808}
+.panel{padding:18px;margin-bottom:14px}
+.panel h3{font-size:15px;font-weight:650;letter-spacing:-.2px}
+.desc{font-size:11px;color:#8290a3;margin-bottom:12px}
+.grid2{gap:14px}
+input,select,textarea{background:#f8fafc;color:#18263a;border:1px solid #d6deea;border-radius:3px;padding:10px;font-size:13px}
+button{background:#fff;color:#34465f;border:1px solid #cbd5e2;border-radius:3px;padding:9px 12px;font-size:12px}
+button.primary{background:#2455a4;color:#fff;border-color:#2455a4}
+.chain{background:#f7f9fc;border:1px dashed #b7c5d7;border-radius:3px;min-height:76px}
+.node{background:#e8eef7;border:1px solid #c7d4e6;border-radius:3px;color:#29466f}
+.status,.out{background:#f7f9fc;border:1px solid #dce3ec;border-radius:3px;color:#40516a}
+.good{color:#27845c;border-color:#9acdb5}.mid{color:#a87920;border-color:#e4c98f}.bad{color:#bd4c55;border-color:#e2aeb2}
+.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid #dce3ec}
+.method{border:0;border-bottom:1px solid #e3e8ef;border-radius:0;box-shadow:none;padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
+.method b{font-size:12px}.method small{font-size:10px}.method button{grid-column:2;grid-row:1/3;margin:0;width:auto}
+.cards{gap:0;border:1px solid #dce3ec;border-radius:4px;overflow:hidden}
+.metric{border:0;border-right:1px solid #e3e8ef;border-radius:0;box-shadow:none;padding:14px}
+.metric b{font-size:25px;color:#1e3d68;font-weight:650}.metric span{font-size:10px;letter-spacing:.4px}
+.bar{height:4px;background:#e4eaf1;border-radius:0}.bar i{background:#315f9f}
+table{font-size:12px;background:#fff}td,th{padding:10px 12px;border-bottom:1px solid #e5eaf0}th{background:#f5f7fa;color:#6c7d93;font-size:9px;letter-spacing:.8px}
+.notice{background:#fff9ed;border-left-color:#c18a2d;color:#75613e;border-radius:0}
+.footer{font-size:10px}
+@media(max-width:850px){.wrap{padding:0 16px 24px}.head{margin:0 -16px;padding:12px 16px}.compact-hero{grid-template-columns:1fr auto;gap:14px}.hero-visual{grid-column:1/-1;grid-row:2}.hero-index{grid-column:2;grid-row:1}.catalog{grid-template-columns:1fr}}
+@media(max-width:560px){.hero-index{display:none}.compact-hero{grid-template-columns:1fr}.hero-visual{justify-content:flex-start}.hero-visual i{width:22px}.viz-node{width:36px;height:36px}.viz-node.output{width:56px}.wrap{padding-left:12px;padding-right:12px}.head{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.head nav{display:none}}
+
+#protectionResult .rating{font-size:22px;font-weight:800;margin:8px 0}
+#protectionResult .rating.bad{color:#c64b45}#protectionResult .rating.doubt{color:#b7791f}#protectionResult .rating.good{color:#23845b}#protectionResult .rating.excellent{color:#2563b8}
+#protectionRecommendations ul{margin:8px 0 0;padding-left:20px}#protectionRecommendations li{margin:7px 0}
+</style>
+
+<style>
+/* рабочая область без типовых карточек */
+body{background:#edf1f5}
+.wrap{max-width:1500px}
+.page{background:transparent}
+#builder .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}
+#builder .panel{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:20px 30px 24px 0;min-width:0}
+#builder .panel+ .panel{border-left:1px solid #cbd5e1;padding:20px 0 24px 30px}
+#builder .panel h3{font-size:19px;font-weight:620;color:#172b49;margin:0 0 22px;letter-spacing:-.35px}
+#builder .field{gap:7px;margin-bottom:16px}
+#builder .field label{font-size:12px;color:#6f8098}
+#builder select,#builder input,#builder textarea{background:#f8fafc;border:1px solid #cbd6e4;border-radius:2px;box-shadow:none}
+#builder textarea{min-height:145px}
+#builder .row{align-items:end}
+#builder .row .field{margin:0}
+#builder .chain{background:transparent;border:0;border-top:1px solid #cbd6e4;border-bottom:1px solid #cbd6e4;border-radius:0;min-height:72px;padding:18px 0;margin-top:14px}
+#builder .node{border-radius:2px;background:#e5edf7;border:1px solid #bdcde1}
+#builder .status{background:transparent;border:0;border-bottom:1px solid #d4dde8;border-radius:0;margin-top:10px;padding:12px 0;color:#65758c}
+#builder .actions{margin-top:14px}
+#builder button{border-radius:2px;box-shadow:none}
+#builder button.primary{background:#2858a2;border-color:#2858a2}
+#builder .out{background:#f8fafc;border:1px solid #cbd6e4;border-radius:2px;min-height:100px}
+#builder .field textarea{min-height:145px}
+#builder .panel:nth-child(2) .actions{margin-top:12px}
+#builder .panel:nth-child(2) .field:last-of-type{margin-top:16px}
+#builder .empty{font-size:13px;color:#8a98aa}
+@media(max-width:760px){
+ #builder .grid2{grid-template-columns:1fr}
+ #builder .panel{padding:18px 0!important}
+ #builder .panel+.panel{border-left:0;border-top:1px solid #cbd5e1}
+}
+
+#protectionResult .rating{font-size:22px;font-weight:800;margin:8px 0}
+#protectionResult .rating.bad{color:#c64b45}#protectionResult .rating.doubt{color:#b7791f}#protectionResult .rating.good{color:#23845b}#protectionResult .rating.excellent{color:#2563b8}
+#protectionRecommendations ul{margin:8px 0 0;padding-left:20px}#protectionRecommendations li{margin:7px 0}
+</style>
+
+<style>
+.chain-map{padding:10px 0 2px;overflow-x:auto}
+.chain-map svg{width:100%;min-width:620px;height:auto;display:block}
+.map-node{fill:#f4f7fb;stroke:#b8c8dc;stroke-width:1.2}
+.map-result{fill:#edf6f1;stroke:#9acdb5;stroke-width:1.2}
+.map-aes{fill:#2455a4;stroke:#2455a4;stroke-width:1.2}
+.map-main{font:600 14px Inter,Arial,sans-serif;fill:#1b2d48}
+.map-sub{font:11px Inter,Arial,sans-serif;fill:#728198}
+.map-label{font:600 10px Inter,Arial,sans-serif;letter-spacing:1.3px;fill:#73839a}
+.map-note{font:12px Inter,Arial,sans-serif;fill:#27845c}
+.map-good{fill:none;stroke:#27845c;stroke-width:2}
+.map-blue{fill:none;stroke:#315f9f;stroke-width:2}
+.white{fill:#fff}
+.map-legend{display:flex;gap:22px;flex-wrap:wrap;padding:10px 0;font-size:11px;color:#718096}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.green{background:#27845c}.dot.blue{background:#315f9f}
+.method[data-kind="modern"]{border-left:3px solid #315f9f}
+
+#treeOptions{margin-top:16px}
+#treeOptions .method{min-height:76px}
+#treeOptions button:disabled{opacity:.4;cursor:not-allowed}
+#attackChart>div{min-width:5px;border-radius:2px 2px 0 0}
+#strengthMetrics .metric{min-width:0}
+#directoryBody td{vertical-align:top}
+#directoryBody td:first-child{white-space:nowrap}
+@media(max-width:720px){.head nav{display:flex;overflow:auto}.head nav button{white-space:nowrap}.tabs{overflow:auto}.tabs button{white-space:nowrap}.grid2{grid-template-columns:1fr}}
+
+#protectionResult .rating{font-size:22px;font-weight:800;margin:8px 0}
+#protectionResult .rating.bad{color:#c64b45}#protectionResult .rating.doubt{color:#b7791f}#protectionResult .rating.good{color:#23845b}#protectionResult .rating.excellent{color:#2563b8}
+#protectionRecommendations ul{margin:8px 0 0;padding-left:20px}#protectionRecommendations li{margin:7px 0}
+</style>
+
+<style id="ciphertree-premium-redesign">
+:root{--bg:#070b12;--p:#0d1522;--p2:#111d2d;--line:#22364d;--txt:#edf5ff;--muted:#91a8c3;--blue:#72c5ff;--green:#69dfb2;--yellow:#f2cb75;--red:#ff8794;--accent:#52b8ff;--glow:rgba(62,164,255,.22)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0!important;background:radial-gradient(ellipse at 50% -15%,#16375b 0,transparent 43%),radial-gradient(ellipse at 100% 45%,#0b1c31 0,transparent 35%),#070b12!important;color:var(--txt)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em}
+.wrap{max-width:1440px!important;width:min(96%,1440px)!important;margin:0 auto!important;padding:22px 0 56px!important}
+.head{position:sticky;top:10px;z-index:20;display:flex!important;align-items:center;justify-content:space-between;gap:18px;padding:14px 20px!important;border:1px solid #29425d!important;border-radius:18px!important;background:rgba(8,15,26,.86)!important;backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.3),0 0 28px rgba(56,154,255,.08)}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#173d63,#0b1b2d);border:1px solid #4c9ad4;color:#a9dcff!important;display:grid;place-items:center;font-weight:900;font-size:15px;box-shadow:0 0 24px var(--glow)}.brand h1{font-size:23px!important;letter-spacing:-.04em;margin:0!important}.brand small{color:#92abc7!important;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.head nav{display:flex;flex-wrap:wrap;gap:7px}.head nav button,.tabs button{border:1px solid transparent!important;background:transparent!important;color:#a9bdd4!important;border-radius:10px!important;padding:9px 12px!important;transition:.2s}.head nav button:hover,.tabs button:hover{background:#13253a!important;color:#fff!important;border-color:#294b6b!important}
+.hero{position:relative;overflow:hidden;margin:22px 0 16px!important;padding:34px 36px!important;border:1px solid #28435e!important;border-radius:22px!important;background:linear-gradient(115deg,rgba(15,31,50,.98),rgba(8,16,28,.94) 62%,rgba(11,37,61,.96))!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 20px 60px rgba(0,0,0,.25)}.hero:after{content:"";position:absolute;inset:auto -5% -90px 25%;height:180px;background:radial-gradient(ellipse,rgba(31,145,255,.2),transparent 65%);pointer-events:none}.hero-title h2{font-size:clamp(30px,4vw,48px)!important;line-height:1.08;letter-spacing:-.045em!important;color:#f4f9ff!important}.hero-title h2 span{color:#78c8ff!important}.eyebrow{color:#75c8ff!important;letter-spacing:.2em!important;font-size:11px!important}.hero-visual{display:flex!important;align-items:center;justify-content:center;gap:12px;margin:26px auto 12px!important;max-width:800px}.viz-node{padding:12px 18px!important;border:1px solid #345b7d!important;background:linear-gradient(145deg,#142b43,#0b1726)!important;border-radius:12px!important;color:#d7edff!important;box-shadow:0 0 20px rgba(59,161,255,.08)}.viz-node.active{background:linear-gradient(145deg,#1d5a8c,#123657)!important;border-color:#65c3ff!important;box-shadow:0 0 25px rgba(66,174,255,.2)}.hero-visual i{height:1px!important;width:clamp(14px,4vw,54px)!important;background:linear-gradient(90deg,#3e80b7,#79d1ff)!important}.hero-index{display:flex!important;align-items:baseline;justify-content:center;gap:10px;margin-top:20px}.hero-index b{font-size:25px!important;color:#9bd8ff!important}.hero-index small{font-size:10px!important;letter-spacing:.12em;color:#8ea9c4!important;margin-right:22px}
+.tabs{display:flex!important;flex-wrap:wrap;gap:7px!important;padding:9px!important;margin:14px 0 18px!important;border:1px solid #223a54!important;border-radius:15px!important;background:rgba(10,19,31,.88)!important}.tabs button{font-size:13px!important}.tabs button.active{background:linear-gradient(135deg,#1c5d91,#12395f)!important;border-color:#4b9bd2!important;color:#fff!important;box-shadow:0 0 20px rgba(52,151,230,.14)}
+.panel{background:linear-gradient(145deg,rgba(16,28,44,.97),rgba(10,19,31,.97))!important;border:1px solid #263d56!important;border-radius:17px!important;padding:22px!important;box-shadow:0 12px 35px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025)}.panel h3{color:#e8f4ff!important;font-size:16px!important;letter-spacing:.015em!important}.desc,.panel p.desc{color:#91a9c4!important}.field label{color:#b5c9df!important;font-size:12px!important;letter-spacing:.04em}.field input,.field select,.field textarea,select,input,textarea{background:#080f1a!important;color:#eaf4ff!important;border:1px solid #2a4058!important;border-radius:10px!important;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#58baff!important;box-shadow:0 0 0 3px rgba(75,174,255,.12)}button{transition:transform .18s,background .18s,border-color .18s!important}button:hover{transform:translateY(-1px)}button.primary{background:linear-gradient(135deg,#54baff,#287fca)!important;border:1px solid #83d1ff!important;color:#041321!important;font-weight:750!important;box-shadow:0 7px 22px rgba(37,145,226,.2)}button:not(.primary){border:1px solid #2c4763!important;background:#122237!important;color:#d7eaff!important;border-radius:10px!important;padding:9px 12px!important}.chain,.out,.status,.metric,.notice{background:rgba(5,12,21,.72)!important;border:1px solid #263d56!important;border-radius:12px!important;color:#dcecff!important}.metric b{color:#8fd2ff!important}.catalog>*{border-color:#29445f!important}.notice{color:#9eb5ce!important;padding:12px 14px!important}.page{animation:fadein .25s ease}@keyframes fadein{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:800px){.wrap{width:94%!important;padding-top:10px!important}.head{position:relative;top:0;align-items:flex-start;flex-direction:column}.head nav{width:100%}.hero{padding:25px 18px!important}.hero-visual{gap:5px;flex-wrap:wrap}.viz-node{padding:9px 11px!important;font-size:12px}.hero-visual i{width:14px!important}.panel{padding:16px!important}}
+</style>
+
+
+<style id="cipher-name-contrast-fix">
+/* High contrast for method names on the dark CipherTree interface */
+.method b, .method strong, .node, #directoryBody td:first-child, #treeChain .node,
+#treeOptions .method b {
+  color: #eaf4ff !important;
+  font-weight: 750 !important;
+}
+#method, #method option, #paramFields select, #treeOptions select {
+  color: #edf6ff !important;
+  background-color: #080f1a !important;
+  font-weight: 700 !important;
+}
+#directoryBody td:first-child { color: #eaf4ff !important; font-weight: 750 !important; }
+.chain .node small { color: #c5d9ee !important; }
+.method small { color: #b4c7dc !important; }
+#directoryBody td { color: #d7e7f7; }
+</style>
+
+<style id="builder-methods-light-text">
+/* Light, high-contrast labels and explanations in the chain builder */
+#builder .chain .node,
+#builder .chain .node strong,
+#builder .chain .node b { color:#eaf5ff !important; font-weight:750 !important; }
+#builder .chain .empty { color:#a9bfd7 !important; }
+#builder .catalog .method b,
+#builder .catalog .method strong { color:#f0f7ff !important; font-weight:750 !important; }
+#builder .catalog .method small,
+#builder .catalog .method p,
+#builder .catalog .method .desc { color:#b4c7dc !important; }
+#builder #method, #builder #method option,
+#builder #paramFields select { color:#edf6ff !important; font-weight:700 !important; }
+#builder .method button { color:#e8f4ff !important; }
+</style>
+
+
+<style id="catalog-light-background-contrast-fix">
+/* The builder catalog uses a light surface, so its text must be dark. */
+#builder .catalog .method,
+#builder .catalog .method b,
+#builder .catalog .method strong {
+  color: #172b49 !important;
+}
+#builder .catalog .method small,
+#builder .catalog .method p,
+#builder .catalog .method .desc {
+  color: #5b6b80 !important;
+}
+#builder .catalog .method button {
+  color: #e8f4ff !important;
+  background: #122237 !important;
+}
+</style>
+
+
+<style id="cipher-v6-readable">
+#builder .catalog .method, #builder .catalog .method b {color:#172b49!important}
+#builder .catalog .method small, #builder .catalog .method p, #builder .catalog .method .desc {color:#5b6b80!important}
+</style>
+
+</head><body><div class="wrap">
+<header class="head"><div class="brand"><div class="logo">✳</div><div><h1>CipherTree</h1><small>Конструктор составных шифров</small></div></div><nav><button onclick="tab('builder')">Конструктор</button> <button onclick="tab('tree')">Дерево</button> <button onclick="tab('strength')">Анализ стойкости</button> <button onclick="tab('attacks')">Атаки</button> <button onclick="tab('directory')">Справочник</button> <button onclick="tab('protection')">Защита текста</button></nav></header>
+<section class="hero compact-hero">
+  <div class="hero-title"><div class="eyebrow">CIPHER SYSTEM / 01</div><h2>Цепочки шифров<span> — под контролем.</span></h2></div>
+  <div class="hero-visual" aria-label="Схема цепочки преобразований">
+    <div class="viz-node">TEXT</div><i></i><div class="viz-node active">A</div><i></i><div class="viz-node">B</div><i></i><div class="viz-node">C</div><i></i><div class="viz-node output">CIPHER</div>
+  </div>
+  <div class="hero-index"><b>19</b><small>МЕТОДОВ</small><b>1 040</b><small>АТАК</small></div>
+</section>
+<div class="tabs"><button class="active" data-tab="builder" onclick="tab('builder')">Конструктор</button><button data-tab="tree" onclick="tab('tree')">Дерево совместимости</button><button data-tab="strength" onclick="tab('strength')">Анализ стойкости</button><button data-tab="attacks" onclick="tab('attacks')">Лаборатория атак</button><button data-tab="directory" onclick="tab('directory')">Справочник методов</button><button data-tab="protection" onclick="tab('protection')">Оценка и рекомендации</button><button data-tab="lab" onclick="tab('lab')">Эксперименты</button><button data-tab="about" onclick="tab('about')">О проекте</button></div>
+<section id="builder" class="page"><div class="grid2">
+<div class="panel"><h3>Цепочка преобразований</h3><div class="field"><label>Метод</label><select id="method"></select></div><div id="paramFields" class="row" style="align-items:end;gap:12px;margin:12px 0"><div class="field"><label id="paramLabel">Параметр</label><input id="key" value="3"></div></div><div class="row"><button class="primary" onclick="add()">Добавить метод</button><span id="paramHint" class="desc" style="margin:0"></span></div><div class="chain" id="chain"><span class="empty">Пустая цепочка</span></div><div id="compat" class="status">Совместимость: —</div><div class="actions"><button onclick="undo()">Отменить последний</button><button onclick="clearAll()">Очистить цепочку</button><button onclick="moveStage(-1)">↑ Этап</button><button onclick="moveStage(1)">↓ Этап</button><button onclick="saveRecipe()">Сохранить рецепт</button><button onclick="loadRecipe()">Загрузить рецепт</button><input id="recipeFile" type="file" accept="application/json" class="hide" onchange="readRecipe(event)"></div></div>
+<div class="panel"><h3>Обработка текста</h3><div class="field"><label>Исходный текст</label><textarea id="input">Сәлем, әлем! Бұл — CipherTree.</textarea></div><div class="actions"><button class="primary" onclick="encrypt()">Зашифровать</button><button onclick="decrypt()">Расшифровать</button></div><div class="field" style="margin-top:13px"><label>Результат</label><div class="out" id="output">Результат появится здесь</div></div><button onclick="copyOut()">Копировать результат</button> <small id="copied" style="color:var(--green)"></small></div></div>
+<div class="panel"><h3>Каталог методов</h3><p class="desc">Доступно 19 методов. Кодирование не является шифрованием.</p><div class="catalog" id="catalog"></div></div></section>
+
+<section id="tree" class="page hide">
+  <div class="panel">
+    <h3>Дерево совместимости</h3>
+    <p class="desc">Выберите цепочку в конструкторе. Ниже показаны методы, которые модель допускает как следующий этап. Оценка относится к формату данных, а не к криптографической стойкости.</p>
+    <div class="grid2">
+      <div><h3>Текущая цепочка</h3><div id="treeChain" class="chain">Цепочка пока пуста</div></div>
+      <div><h3>Следующий шаг</h3><div id="treeSummary" class="status">Добавьте первый метод в конструкторе.</div></div>
+    </div>
+    <div id="treeOptions" class="catalog"></div>
+    <div class="notice">«Подходит» означает, что выходной формат можно передать следующему методу. Для некоторых шифров возможна потеря регистра, пробелов или неподдерживаемых символов. Проверяйте обратное преобразование.</div>
+  </div>
+</section>
+<section id="strength" class="page hide">
+  <div class="panel">
+    <h3>Анализ стойкости цепочки</h3>
+    <p class="desc">Структурная диагностика по выбранным методам и параметрам. Это не сертифицированная оценка криптостойкости.</p>
+    <div class="cards" id="strengthMetrics">
+      <div class="metric"><b>—</b><span>Этапов в цепочке</span></div>
+      <div class="metric"><b>—</b><span>Ключевые этапы</span></div>
+      <div class="metric"><b>—</b><span>Предупреждения</span></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Структурный отчёт</h3><div id="strengthReport" class="out">Добавьте методы в конструкторе.</div></div>
+    <div class="notice">Base64, HEX, двоичный код, URL и Морзе — это кодировки, а не криптографическая защита. BDCrypt — авторская символьная замена, не прошедшая независимый криптоанализ. AES-256-GCM — современный алгоритм; его безопасность зависит также от пароля и корректной реализации.</div>
+  </div>
+</section>
+<section id="protection" class="page hide">
+  <div class="panel">
+    <h3>Оценка защиты и рекомендации</h3>
+    <p class="desc">Проверь тестовую строку или выбери способ защиты текста. Оценка выдаётся словами, без баллов и процентов. Введённые данные обрабатываются только в этом браузере и не сохраняются.</p>
+    <div class="grid2">
+      <div>
+        <div class="field"><label for="protectionMode">Что ты хочешь защитить?</label><select id="protectionMode" onchange="updateProtectionMode()"><option value="password">Пароль для аккаунта</option><option value="text">Слово или текст, который нужно зашифровать</option></select></div>
+        <div class="field"><label for="protectionInput" id="protectionInputLabel">Тестовый пароль</label><input id="protectionInput" type="password" autocomplete="off" placeholder="Не вводи настоящий пароль от аккаунта"></div>
+        <label style="display:flex;align-items:center;gap:8px;margin:8px 0 14px"><input type="checkbox" id="protectionShow" onchange="document.getElementById('protectionInput').type=this.checked?'text':'password'"> Показать ввод</label>
+        <button class="primary" onclick="evaluateProtection()">Проверить и подобрать защиту</button>
+        <div class="notice" style="margin-top:12px">Для проверки используй пример или тестовую строку. Не вводи сюда действующие пароли, PIN-коды и секретные данные.</div>
+      </div>
+      <div>
+        <div id="protectionResult" class="out">Результат проверки появится здесь.</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>Какие методы рекомендует CipherTree</h3>
+      <div id="protectionRecommendations" class="out">После проверки здесь появится рекомендация.</div>
+    </div>
+    <div class="notice" style="margin-top:14px">Важно: качественная оценка по правилам не является гарантией взломостойкости. Для хранения паролей аккаунтов используй менеджер паролей, уникальные пароли и многофакторную защиту. Для шифрования текста в этой платформе предпочтителен AES-256-GCM с длинным уникальным паролем. Классические шифры и BDCrypt не следует использовать для защиты важных секретов.</div>
+  </div>
+</section>
+<section id="attacks" class="page hide">
+  <div class="grid2">
+    <div class="panel">
+      <h3>Лаборатория атак</h3>
+      <p class="desc">Учебная демонстрация базовых методов анализа классических шифров.</p>
+      <div class="field"><label>Тип анализа</label><select id="attackType" onchange="attackHint()"><option value="decode">Определение кодировки</option><option value="caesar">Перебор шифра Цезаря</option><option value="vigenere">Анализ Виженера</option></select></div>
+      <div id="attackHint" class="desc">Проверка Base64, HEX и двоичной записи.</div>
+      <div class="field"><label>Атакуемый текст</label><textarea id="attackText" placeholder="Вставьте шифртекст сюда..."></textarea></div>
+      <button class="primary" onclick="runAttack()">Запустить анализ</button>
+    </div>
+    <div class="panel">
+      <h3>Результат анализа</h3>
+      <div id="attackResult" class="out">Результаты появятся здесь.</div>
+      <div id="attackChart" style="display:flex;align-items:end;gap:5px;height:145px;margin-top:14px"></div>
+      <p class="desc">График показывает оценку кандидатов алгоритмом, а не вероятность успешного взлома.</p>
+    </div>
+  </div>
+</section>
+<section id="directory" class="page hide">
+  <div class="panel">
+    <h3>Справочник методов</h3>
+    <p class="desc">19 методов, доступных в конструкторе. Настройки зависят от конкретного алгоритма.</p>
+    <div class="field"><label>Поиск метода</label><input id="methodSearch" placeholder="Например, Цезарь, AES, BDCrypt..." oninput="renderDirectory()"></div>
+    <div style="overflow:auto"><table><thead><tr><th>Метод</th><th>Семейство</th><th>Настраиваемый параметр</th><th>Особенности</th></tr></thead><tbody id="directoryBody"></tbody></table></div>
+    <div class="notice">Количество методов в текущем каталоге: <b id="methodCount">19</b>. У методов без секретного ключа отсутствует ключевой параметр по определению.</div>
+  </div>
+</section>
+
+<section id="model" class="page hide"><div class="panel"><h3>Трёхуровневая модель совместимости</h3><p class="desc">Модель классифицирует допустимость перехода от выходного формата одного метода ко входному формату следующего.</p><div class="cards"><div class="metric"><b style="color:var(--green)">Подходит</b><span>Форматы совместимы, преобразование можно выполнить без потери данных.</span></div><div class="metric"><b style="color:var(--yellow)">Частично</b><span>Переход требует дополнительных условий или нормализации.</span></div><div class="metric"><b style="color:var(--red)">Несовместим</b><span>Следующий метод не принимает результат в текущем виде.</span></div></div></div>
+<div class="panel"><h3>Граф допустимых переходов</h3><p class="desc">Методы представлены вершинами, допустимые переходы — направленными рёбрами.</p><div class="chain"><span class="node">Исходный текст</span><span class="arrow">→</span><span class="node">Замена</span><span class="arrow">→</span><span class="node">Перестановка</span><span class="arrow">→</span><span class="node">Результат</span></div><div class="notice">Совместимость форматов и обратимость не доказывают криптографическую стойкость. Это отдельные характеристики.</div></div>
+<div class="panel"><h3>Принципы упрощения цепочек</h3><ol><li>Композиция одноалфавитных замен может сводиться к одной замене.</li><li>Кодировки без секретного ключа не добавляют секретности.</li><li>Обратные преобразования выполняются в обратном порядке.</li><li>Перестановка меняет позиции символов, но не скрывает частоты букв.</li><li>Сумма длин ключей не равна стойкости всей цепочки.</li><li>Составную систему необходимо анализировать целиком.</li></ol></div></section>
+<section id="lab" class="page hide"><div class="panel"><h3>Результаты вычислительного эксперимента</h3><p class="desc">Комбинаторный показатель пересчитан для 19 методов. Результаты атак ниже относятся к ранее проведённому эксперименту и не экстраполируются автоматически.</p><div class="cards"><div class="metric"><b>2 476 099</b><span>19⁵ формально возможных цепочек длины 5</span></div><div class="metric"><b>Требует пересчёта</b><span>Доля совместимых цепочек для 19 методов ещё не измерена</span></div><div class="metric"><b>1 040</b><span>атак в прежнем эксперименте; расширенный набор требует повторного тестирования</span></div></div></div>
+<div class="panel"><h3>Наблюдения</h3><table><thead><tr><th>Цепочка</th><th>Результат атаки</th><th>Интерпретация</th></tr></thead><tbody><tr><td>Цезарь → Атбаш → Цезарь</td><td style="color:var(--red)">Вскрыта быстро</td><td>Эквивалентна одному шифру Цезаря.</td></tr><tr><td>Простая замена → столбцовая перестановка</td><td style="color:var(--red)">Вскрыта при 400 буквах</td><td>Номинальные 100,7 бита не отражают реальную стойкость.</td></tr><tr><td>Виженер (5) → столбцовая перестановка (12)</td><td style="color:var(--green)">Успех не более 15%</td><td>Не удалось надёжно вскрыть даже при 3 200 буквах; ключ 52,3 бита.</td></tr></tbody></table><div class="notice">Невозможность вскрытия конкретной атакующей программой не является доказательством криптографической безопасности. Результат зависит от реализации атак, текстового корпуса и условий эксперимента.</div></div>
+
+<div class="panel">
+<h3>Карта экспериментальных цепочек</h3>
+<p class="desc">Связи показывают результаты именно этого исследования, а не универсальный рейтинг алгоритмов.</p>
+<div class="chain-map">
+  <svg viewBox="0 0 920 270" role="img" aria-label="Сравнение исследованной классической цепочки и современного AES">
+    <defs>
+      <marker id="arrGood" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#27845c" stroke-width="1.3"/></marker>
+      <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#315f9f" stroke-width="1.3"/></marker>
+    </defs>
+    <text x="20" y="22" class="map-label">КЛАССИЧЕСКАЯ ЦЕПОЧКА · ЭКСПЕРИМЕНТ</text>
+    <rect x="20" y="42" width="180" height="56" rx="3" class="map-node"/>
+    <text x="110" y="65" text-anchor="middle" class="map-main">Виженер</text><text x="110" y="82" text-anchor="middle" class="map-sub">ключ 5</text>
+    <path d="M200 70 H300" class="map-good" marker-end="url(#arrGood)"/>
+    <rect x="310" y="42" width="210" height="56" rx="3" class="map-node"/>
+    <text x="415" y="65" text-anchor="middle" class="map-main">Столбцовая</text><text x="415" y="82" text-anchor="middle" class="map-sub">перестановка · 12</text>
+    <path d="M520 70 H620" class="map-good" marker-end="url(#arrGood)"/>
+    <rect x="630" y="42" width="260" height="56" rx="3" class="map-result"/>
+    <text x="760" y="65" text-anchor="middle" class="map-main">Наиболее устойчивая</text><text x="760" y="82" text-anchor="middle" class="map-sub">среди проверенных цепочек</text>
+    <text x="20" y="124" class="map-note">Успех реализованных атак: 0–15% в зависимости от длины текста.</text>
+    <path d="M20 151 H890" stroke="#d4dde8" stroke-width="1"/>
+    <text x="20" y="178" class="map-label">СОВРЕМЕННЫЙ ЭТАЛОН · ОТДЕЛЬНО ОТ КЛАССИЧЕСКИХ ТЕСТОВ</text>
+    <rect x="20" y="195" width="180" height="54" rx="3" class="map-node"/>
+    <text x="110" y="218" text-anchor="middle" class="map-main">Исходный текст</text><text x="110" y="235" text-anchor="middle" class="map-sub">пароль пользователя</text>
+    <path d="M200 222 H300" class="map-blue" marker-end="url(#arrBlue)"/>
+    <rect x="310" y="195" width="250" height="54" rx="3" class="map-aes"/>
+    <text x="435" y="218" text-anchor="middle" class="map-main white">AES-256-GCM</text><text x="435" y="235" text-anchor="middle" class="map-sub white">шифрование + проверка целостности</text>
+    <path d="M560 222 H660" class="map-blue" marker-end="url(#arrBlue)"/>
+    <rect x="670" y="195" width="220" height="54" rx="3" class="map-result"/>
+    <text x="780" y="218" text-anchor="middle" class="map-main">Защищённые данные</text><text x="780" y="235" text-anchor="middle" class="map-sub">практический выбор</text>
+  </svg>
+  <div class="map-legend"><span><i class="dot green"></i> результат эксперимента</span><span><i class="dot blue"></i> современный алгоритм</span></div>
+</div>
+<div class="notice">Важно: Виженер → столбцовая перестановка показала наименьшую успешность атак среди исследованных классических цепочек, но это не доказывает её криптографическую безопасность. AES-256-GCM не участвовал в том же наборе из 1 040 атак и показан как современный эталон, а не как часть классической цепочки.</div>
+</div>
+<div class="panel"><h3>Анализ вашей цепочки</h3><div class="out" id="analysis">Добавьте методы в конструкторе, чтобы увидеть структурный анализ.</div><button style="margin-top:10px" onclick="tab('builder')">Открыть конструктор</button></div></section>
+<section id="about" class="page hide"><div class="panel"><div class="eyebrow">О проекте</div><h3 style="font-size:23px;margin-top:8px">CipherTree — математическая модель совместимости шифров</h3><p class="muted">Цель исследования — разработать модель совместимости шифров и веб-приложение для построения цепочек A → B → C, а затем экспериментально определить, при каких условиях комбинация преобразований повышает стойкость.</p><h3 style="margin-top:20px">Методология</h3><p class="muted">Используются алгебраический анализ композиций, теория групп, коммутативность преобразований, теория графов и комбинаторика, индекс совпадений, критерий χ², квадграммная модель языка и метод восхождения к вершине. Экспериментальный корпус — общедоступные тексты Project Gutenberg.</p><h3 style="margin-top:20px">Практическая значимость</h3><p class="muted">CipherTree подходит для учебных занятий по информатике, криптографии, комбинаторике и теории вероятностей, а также для демонстрации ограничений классических шифров.</p><div class="notice">Не используйте самодельные цепочки классических шифров для защиты важных данных. Для реальной защиты применяются проверенные современные алгоритмы и протоколы.</div></div></section>
+<footer class="footer">CipherTree v6 · BDCrypt v2 (PBKDF2 + AES-256-GCM) · Локальное веб-приложение</footer></div>
+<script>
+const M=[
+['caesar','Цезарь','sub','Сдвиг букв на заданное число','3'],['atbash','Атбаш','sub','Зеркальная замена алфавита','—'],['vigenere','Виженер','poly','Многоалфавитная замена с ключом','KEY'],['affine','Аффинный шифр','sub','Линейная замена по модулю','5,8'],['rot13','ROT13','sub','Фиксированный сдвиг на 13','—'],['reverse','Обратный порядок','trans','Переворот строки','—'],['rail','Железнодорожная ограда','trans','Зигзагообразная перестановка','3'],['column','Столбцовая перестановка','trans','Перестановка по ключевым столбцам','ZEBRA'],['base64','Base64','encoding','Кодирование, не шифрование','—'],['hex','HEX','encoding','Шестнадцатеричное представление','—'],['binary','Двоичная запись','encoding','Представление байтов в битах','—'],['morse','Азбука Морзе','encoding','Кодирование букв точками и тире','—'],['rot47','ROT47','sub','Сдвиг печатных ASCII-символов','—'],['bacon','Шифр Бэкона','encoding','Двоичное кодирование букв','—'],['polybius','Квадрат Полибия','encoding','Координатное кодирование','—'],['rail2','Зигзаг — 2 строки','trans','Двухстрочная перестановка','—'],['url','URL-кодирование','encoding','Процентное кодирование символов','—'],['bdcrypt','BDCrypt','sub','Авторская символьная замена по исходной таблице','—'],['aesgcm','AES-256-GCM','modern','Современное аутентифицированное шифрование','Пароль']];
+let chain=[];const latin='ABCDEFGHIJKLMNOPQRSTUVWXYZ',cyr='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',kaz='АӘБВГҒДЕЁЖЗИЙКҚЛМНОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ';
+function tab(id){document.querySelectorAll('.page').forEach(e=>e.classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('active',e.dataset.tab===id));if(id==='lab')analyze();if(id==='tree')renderTree();if(id==='strength')renderStrength();if(id==='directory')renderDirectory();if(id==='protection')updateProtectionMode();if(id==='attacks')attackHint()}
+const PARAMS={
+caesar:{label:'Сдвиг',kind:'number',value:3,min:0,max:1000,step:1,hint:'Укажите число позиций сдвига.'},
+atbash:{label:'Параметры',kind:'none',hint:'Фиксированная зеркальная замена — настраиваемого ключа нет.'},
+vigenere:{label:'Ключевое слово',kind:'text',value:'KEY',hint:'Введите буквенный ключ.'},
+affine:{label:'Параметры a и b',kind:'affine',a:5,b:8,hint:'a должно быть взаимно простым с длиной алфавита; b — сдвиг.'},
+rot13:{label:'Сдвиг',kind:'number',value:13,min:0,max:1000,step:1,hint:'Можно задать собственный сдвиг вместо стандартных 13.'},
+reverse:{label:'Параметры',kind:'none',hint:'Переворот строки не требует ключа.'},
+rail:{label:'Количество строк',kind:'number',value:3,min:2,max:8,step:1,hint:'Число строк зигзагообразной перестановки (2–8).'},
+rail2:{label:'Количество строк',kind:'number',value:2,min:2,max:8,step:1,hint:'Можно выбрать число строк; по умолчанию используется 2.'},
+column:{label:'Ключевое слово',kind:'text',value:'ZEBRA',hint:'Порядок столбцов определяется буквами ключа.'},
+base64:{label:'Параметры',kind:'none',hint:'Стандартная Base64-кодировка, без ключа.'},
+hex:{label:'Параметры',kind:'none',hint:'HEX-представление байтов, без ключа.'},
+binary:{label:'Параметры',kind:'none',hint:'Двоичное представление байтов, без ключа.'},
+morse:{label:'Разделитель',kind:'text',value:' ',hint:'Стандартная азбука Морзе; разделитель кодовых групп.'},
+rot47:{label:'Сдвиг ASCII',kind:'number',value:47,min:0,max:93,step:1,hint:'Сдвиг печатных ASCII-символов (0–93).'},
+bacon:{label:'Алфавит',kind:'select',value:'latin',options:[['latin','Латинский A–Z']],hint:'Текущая реализация использует латинский алфавит.'},
+polybius:{label:'Квадрат',kind:'select',value:'5',options:[['5','5×5 (I/J объединены)']],hint:'Используется стандартный квадрат Полибия 5×5.'},
+url:{label:'Параметры',kind:'none',hint:'Стандартное URL-кодирование, без ключа.'},
+bdcrypt:{label:'Секретный пароль BDCrypt v2',kind:'password',value:'',hint:'Введите длинную уникальную парольную фразу. Из неё через PBKDF2 выводится 256-битный ключ AES-GCM.'},
+aesgcm:{label:'Пароль',kind:'password',value:'',hint:'Задайте пароль для AES-256-GCM.'}
+};
+function drawParams(){
+ const id=document.getElementById('method').value, spec=PARAMS[id]||{kind:'none',label:'Параметры',hint:'Без дополнительных параметров.'};
+ const host=document.getElementById('paramFields');host.innerHTML='';
+ const addField=(label,type,value,min,max,step,options)=>{
+   const wrap=document.createElement('div');wrap.className='field';
+   const lab=document.createElement('label');lab.textContent=label;wrap.appendChild(lab);
+   let el;
+   if(type==='select'){el=document.createElement('select');(options||[]).forEach(([v,t])=>el.add(new Option(t,v)));el.value=value;}
+   else {el=document.createElement('input');el.type=type==='password'?'password':type; if(value!==undefined)el.value=value;if(min!==undefined)el.min=min;if(max!==undefined)el.max=max;if(step!==undefined)el.step=step;}
+   el.className='param-control';wrap.appendChild(el);host.appendChild(wrap);
+ };
+ if(spec.kind==='none'){
+   const note=document.createElement('span');note.className='desc';note.textContent=spec.label;host.appendChild(note);
+ } else if(spec.kind==='affine'){
+   addField('Множитель a','number',spec.a,1,100,1);addField('Сдвиг b','number',spec.b,0,100,1);
+ } else addField(spec.label,spec.kind==='select'?'select':spec.kind,spec.value,spec.min,spec.max,spec.step,spec.options);
+ document.getElementById('paramHint').textContent=spec.hint;
+}
+function readParams(){
+ const id=document.getElementById('method').value, spec=PARAMS[id]||{kind:'none'};
+ const vals=[...document.querySelectorAll('#paramFields .param-control')].map(x=>x.value.trim());
+ if(spec.kind==='affine')return vals.join(',');
+ if(spec.kind==='none')return '';
+ return vals[0]??'';
+}
+
+const PARAM_LABELS={
+ caesar:'Числовой сдвиг',atbash:'Нет (фиксированная замена)',vigenere:'Ключевое слово',affine:'Множитель a и сдвиг b',
+ rot13:'Числовой сдвиг',reverse:'Нет',rail:'Количество строк',column:'Ключевое слово',
+ base64:'Нет (кодировка)',hex:'Нет (кодировка)',binary:'Нет (кодировка)',morse:'Разделитель кодовых групп',
+ rot47:'Числовой сдвиг ASCII',bacon:'Латинский алфавит',polybius:'Квадрат 5×5',rail2:'Количество строк',
+ url:'Нет (кодировка)',bdcrypt:'Пароль → ключ AES-256-GCM (BDCrypt v2)',aesgcm:'Пароль'
+};
+const METHOD_NOTES={
+ caesar:'Сдвигает буквы на выбранное число позиций.',atbash:'Зеркальная замена букв; ключ не требуется.',
+ vigenere:'Полиалфавитная замена с ключевым словом.',affine:'Параметр a должен быть взаимно простым с размером алфавита.',
+ rot13:'Частный случай Цезаря со сдвигом 13.',reverse:'Меняет порядок символов строки.',
+ rail:'Зигзагообразная перестановка с выбранным числом строк.',column:'Перестановка столбцов по ключевому слову.',
+ base64:'Кодирование, не шифрование.',hex:'Шестнадцатеричное кодирование байтов.',binary:'Двоичное представление байтов.',
+ morse:'Кодирование точками и тире; не является шифром.',rot47:'Сдвиг печатных ASCII-символов.',
+ bacon:'Кодирование букв группами из пяти бит.',polybius:'Координатное кодирование в квадрате 5×5.',
+ rail2:'Зигзагообразная перестановка в две строки.',url:'URL-кодирование, не шифрование.',
+ bdcrypt:'BDCrypt v2: авторский режим с парольной фразой, PBKDF2 и аутентифицированным AES-256-GCM. Исходная таблица BDCrypt сохранена отдельно как учебная демонстрация.',
+ aesgcm:'Современное аутентифицированное шифрование с паролем.'
+};
+function moveStage(delta){
+ if(!chain.length)return;
+ const idx=chain.length-1, target=idx+delta;
+ if(target<0||target>=chain.length)return;
+ [chain[idx],chain[target]]=[chain[target],chain[idx]];
+ render();
+}
+function saveRecipe(){
+ const data={format:'CipherTreeRecipe1',methods:chain.map(({id,name,type,key})=>({id,name,type,key}))};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ciphertree-recipe.json';a.click();URL.revokeObjectURL(url);
+}
+function loadRecipe(){document.getElementById('recipeFile').click()}
+function readRecipe(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{try{
+   const data=JSON.parse(reader.result);if(data.format!=='CipherTreeRecipe1'||!Array.isArray(data.methods))throw new Error('Неверный формат рецепта.');
+   const allowed=new Set(M.map(m=>m[0]));
+   chain=data.methods.filter(m=>allowed.has(m.id)).map(m=>({id:m.id,name:M.find(x=>x[0]===m.id)[1],type:M.find(x=>x[0]===m.id)[2],key:String(m.key??'')}));
+   render();tab('builder');
+ }catch(e){alert('Не удалось загрузить рецепт: '+e.message)}};
+ reader.readAsText(file);event.target.value='';
+}
+function renderDirectory(){
+ const q=(document.getElementById('methodSearch')?.value||'').toLowerCase();
+ const rows=M.filter(m=>(m[1]+' '+m[2]+' '+m[3]).toLowerCase().includes(q));
+ const body=document.getElementById('directoryBody');if(!body)return;
+ body.innerHTML=rows.map(m=>`<tr><td><b>${m[1]}</b></td><td>${({sub:'Замена',trans:'Перестановка',encoding:'Кодирование',modern:'Современный алгоритм'})[m[2]]||m[2]}</td><td>${PARAM_LABELS[m[0]]||'Зависит от метода'}</td><td>${METHOD_NOTES[m[0]]||m[3]}</td></tr>`).join('');
+ document.getElementById('methodCount').textContent=M.length;
+}
+
+function calculateCompatibilityStats(){
+ const edges=[];
+ for(const a of M)for(const b of M){
+   const [status,reason]=compatibility({id:a[0],name:a[1],type:a[2]},{id:b[0],name:b[1],type:b[2]});
+   edges.push({from:a[0],to:b[0],status,reason});
+ }
+ const dp=Array(M.length).fill(1);
+ for(let step=1;step<5;step++){
+   const next=Array(M.length).fill(0);
+   for(let j=0;j<M.length;j++){
+     for(let i=0;i<M.length;i++){
+       const [status]=compatibility({id:M[i][0],name:M[i][1],type:M[i][2]},{id:M[j][0],name:M[j][1],type:M[j][2]});
+       if(status!=='bad')next[j]+=dp[i];
+     }
+   }
+   for(let i=0;i<M.length;i++)dp[i]=next[i];
+ }
+ return {edges,allowed:edges.filter(x=>x.status!=='bad').length,blocked:edges.filter(x=>x.status==='bad').length,chains:dp.reduce((a,b)=>a+b,0)};
+}
+function renderTree(){
+ const chainEl=document.getElementById('treeChain'),summary=document.getElementById('treeSummary'),opts=document.getElementById('treeOptions');
+ if(!chainEl)return;
+ chainEl.innerHTML=chain.length?chain.map((m,i)=>`<span class="node">${i+1}. ${m.name}</span>`).join('<span class="arrow">→</span>'):'Цепочка пока пуста';
+ if(!chain.length){summary.textContent='Все методы доступны как первый этап. Выберите метод в конструкторе.';}
+ else {const last=chain[chain.length-1];summary.textContent=`Последний этап: ${last.name}. Следующий метод будет получать результат предыдущего этапа.`;}
+ const last=chain[chain.length-1];
+ const stats=calculateCompatibilityStats();summary.textContent += `\n\nМатрица переходов: ${stats.allowed} допустимых из 361; ${stats.blocked} запрещённых.\nДопустимых цепочек длиной 5 по правилам модели: ${stats.chains.toLocaleString('ru-RU')}.`;
+ opts.innerHTML=M.map(m=>{
+   const compatible=!last||compatibility(last,{id:m[0],name:m[1],type:m[2]})[0]!=='bad';
+   const state=!last?'первый этап':compatibility(last,{id:m[0],name:m[1],type:m[2]})[1];
+   return `<div class="method"><b>${m[1]}</b><small>${state}</small><button ${compatible?'':'disabled'} onclick="quick('${m[0]}');tab('builder')">Добавить</button></div>`;
+ }).join('');
+}
+function renderStrength(){
+ const box=document.getElementById('strengthMetrics'),report=document.getElementById('strengthReport');if(!box||!report)return;
+ const counts={sub:0,trans:0,encoding:0,modern:0},warnings=[];
+ chain.forEach(m=>counts[m.type]=(counts[m.type]||0)+1);
+ chain.forEach(m=>{
+   if(m.type==='encoding')warnings.push(`${m.name}: кодирование не добавляет секретности.`);
+   if(m.id==='bdcrypt')warnings.push('BDCrypt v2 использует PBKDF2 и AES-256-GCM; криптографическая защита обеспечивается стандартным AES-GCM, а не исходной таблицей символьной замены.');
+   if(m.id==='caesar'||m.id==='rot13')warnings.push(`${m.name}: малое пространство сдвигов допускает полный перебор.`);
+   if(m.id==='aesgcm'&&String(m.key||'').length<12)warnings.push('AES-256-GCM: короткий пароль может быть слабым местом; используйте длинную уникальную парольную фразу.');
+ });
+ if(counts.sub>1)warnings.push('В цепочке несколько методов замены: их композиция может упрощаться.');
+ if(counts.trans>1)warnings.push('Несколько перестановок могут быть сведены к одной перестановке.');
+ if(counts.modern&&chain.length>1)warnings.push('AES-256-GCM включён в составную цепочку. Для реальной защиты обычно достаточно корректно применённого AES-GCM отдельно.');
+ if(!warnings.length&&chain.length)warnings.push('Автоматических структурных предупреждений не найдено. Это не доказывает криптографическую стойкость.');
+ box.innerHTML=`<div class="metric"><b>${chain.length}</b><span>Этапов в цепочке</span></div><div class="metric"><b>${chain.filter(m=>m.key).length}</b><span>Методов с параметром / ключом</span></div><div class="metric"><b>${warnings.length}</b><span>Предупреждений</span></div>`;
+ report.textContent=chain.length?`Методы: ${chain.map(m=>m.name).join(' → ')}\n\nСемейства: замена — ${counts.sub}; перестановка — ${counts.trans}; кодирование — ${counts.encoding}; современные — ${counts.modern}.\n\n${warnings.map((w,i)=>(i+1)+'. '+w).join('\n')}\n\nРеальная стойкость зависит от алгоритмов, ключей, реализации и модели угроз. Данный отчёт — учебная структурная диагностика.`:'Добавьте методы в конструкторе.';
+}
+function attackHint(){
+ const v=document.getElementById('attackType').value,el=document.getElementById('attackHint');
+ el.textContent=v==='caesar'?'Проверяет все возможные сдвиги латинского алфавита A–Z и ранжирует результаты по частотам английских букв.':v==='vigenere'?'Оценивает вероятную длину ключа по индексу совпадений. Это предварительный анализ, не восстановление ключа.':'Проверяет распространённые форматы кодирования: Base64, HEX и двоичную запись.';
+}
+function englishScore(s){
+ const freq={E:12.7,T:9.1,A:8.2,O:7.5,I:7,N:6.7,S:6.3,H:6.1,R:6,C:4.3,L:4,D:4.3,U:2.8};
+ const letters=s.toUpperCase().replace(/[^A-Z]/g,'');if(!letters.length)return -1;
+ let score=0;for(const ch of letters)score+=(freq[ch]||0);
+ const common=['THE','AND','ING','ION','ENT','TH','HE','IN'];for(const w of common)score+=((s.toUpperCase().match(new RegExp(w,'g'))||[]).length)*18;
+ return score/letters.length;
+}
+function runAttack(){
+ const text=document.getElementById('attackText').value.trim(),type=document.getElementById('attackType').value,res=document.getElementById('attackResult'),chart=document.getElementById('attackChart');chart.innerHTML='';
+ if(!text){res.textContent='Сначала вставьте текст для анализа.';return}
+ if(type==='caesar'){
+   const rows=[];for(let k=0;k<26;k++){const plain=[...text].map(ch=>{let u=ch.toUpperCase(),i=latin.indexOf(u);if(i<0)return ch;let x=latin[(i-k+26)%26];return ch===u?x:x.toLowerCase()}).join('');rows.push({k,plain,score:englishScore(plain)})}
+   rows.sort((a,b)=>b.score-a.score);res.textContent='Лучшие кандидаты (сдвиг и предполагаемый открытый текст):\n\n'+rows.slice(0,5).map(x=>`Сдвиг ${x.k} · оценка ${x.score.toFixed(2)}\n${x.plain}`).join('\n\n');
+   const max=Math.max(...rows.map(x=>x.score)),min=Math.min(...rows.map(x=>x.score));
+   rows.sort((a,b)=>a.k-b.k);rows.forEach(x=>{const bar=document.createElement('div');bar.title=`Сдвиг ${x.k}: ${x.score.toFixed(2)}`;bar.style.cssText=`flex:1;background:#315f9f;height:${Math.max(4,((x.score-min)/(max-min||1))*100)}%;`;chart.appendChild(bar)});
+ } else if(type==='vigenere'){
+   const clean=text.toUpperCase().replace(/[^A-Z]/g,'');const values=[];
+   for(let len=1;len<=Math.min(16,Math.floor(clean.length/2));len++){let total=0,groups=0;for(let j=0;j<len;j++){const g=[...clean].filter((_,i)=>i%len===j);if(g.length<2)continue;const c=Array(26).fill(0);g.forEach(x=>c[latin.indexOf(x)]++);let pairs=c.reduce((s,n)=>s+n*(n-1),0);total+=pairs/(g.length*(g.length-1));groups++}values.push({len,ic:groups?total/groups:0})}
+   const sorted=[...values].sort((a,b)=>Math.abs(b.ic-.0667)-Math.abs(a.ic-.0667));
+   res.textContent='Индексы совпадений по предполагаемой длине ключа:\n\n'+values.map(x=>`Длина ${x.len}: ${(x.ic).toFixed(4)}`).join('\n')+'\n\nБлизость к 0,0667 может указывать на вероятную длину ключа, но результат зависит от языка и объёма текста.';
+   values.forEach(x=>{const bar=document.createElement('div');bar.title=`Длина ${x.len}: ${x.ic.toFixed(4)}`;bar.style.cssText=`flex:1;background:#315f9f;height:${Math.max(4,Math.min(100,x.ic*1200))}%;`;chart.appendChild(bar)});
+ } else {
+   const attempts=[];
+   try{if(/^[A-Za-z0-9+/=\s]+$/.test(text)&&text.length%4===0)attempts.push('Base64: '+decodeURIComponent(escape(atob(text))));}catch(e){}
+   try{if(/^(?:[0-9a-fA-F]{2}\s*)+$/.test(text))attempts.push('HEX: '+new TextDecoder().decode(new Uint8Array(text.match(/[0-9a-fA-F]{2}/g).map(x=>parseInt(x,16)))));}catch(e){}
+   try{if(/^[01\s]+$/.test(text)){const bits=text.trim().split(/\s+/);if(bits.every(x=>x.length===8))attempts.push('Двоичный код: '+new TextDecoder().decode(new Uint8Array(bits.map(x=>parseInt(x,2)))));}}catch(e){}
+   res.textContent=attempts.length?attempts.join('\n\n'):'Знакомые форматы Base64, HEX или двоичного кода не распознаны.';
+ }
+}
+
+function init(){let s=document.getElementById('method');M.forEach(m=>s.add(new Option(m[1]+' — '+m[3],m[0])));document.getElementById('catalog').innerHTML=M.map(m=>`<div class="method"><b>${m[1]}</b><small>${m[3]}</small><button onclick="quick('${m[0]}')">Добавить в цепочку</button></div>`).join('');s.addEventListener('change',drawParams);drawParams();render();renderDirectory();renderTree();renderStrength()}
+function quick(id){document.getElementById('method').value=id;drawParams();let m=M.find(x=>x[0]===id),spec=PARAMS[id];if(spec&&spec.kind==='affine'){let c=document.querySelectorAll('#paramFields .param-control');c[0].value=5;c[1].value=8}else if(spec&&spec.kind!=='none'){let c=document.querySelector('#paramFields .param-control');if(c)c.value=spec.value??''}add()}
+function add(){let m=M.find(x=>x[0]===document.getElementById('method').value),key=readParams();if((m[0]==='aesgcm'||m[0]==='bdcrypt')&&!key){document.getElementById('paramHint').textContent='Для этого метода необходимо задать пароль.';return}chain.push({id:m[0],name:m[1],type:m[2],key});render()}
+function undo(){chain.pop();render()}function clearAll(){chain=[];render();document.getElementById('output').textContent='Результат появится здесь'}
+
+function compatibility(a,b){
+ const auth=new Set(['aesgcm','bdcrypt']);
+ if(auth.has(a.id)&&!auth.has(b.id))return ['bad','Запрещено правилом модели: после аутентифицированного шифрования нельзя добавлять классическое преобразование.'];
+ if(auth.has(a.id)&&auth.has(b.id))return ['good','Допустимо: следующий аутентифицированный слой AES-GCM.'];
+ if(auth.has(b.id))return ['good','Допустимо: аутентифицированное шифрование завершает цепочку.'];
+ if(a.type==='encoding'&&b.type==='encoding')return ['good','Допустимо: последовательное кодирование; обратные операции выполняются в обратном порядке.'];
+ if(a.type==='encoding'&&(b.type==='sub'||b.type==='trans'))return ['mid','Условно допустимо: следующий метод обрабатывает строковое представление; обратимость зависит от сохранения формата.'];
+ if((a.type==='sub'||a.type==='trans')&&b.type==='encoding')return ['good','Допустимо: результат можно представить в кодированном виде.'];
+ if(a.type==='sub'&&b.type==='sub')return ['mid','Условно допустимо: композиция замен может сводиться к одной замене.'];
+ if(a.type==='trans'&&b.type==='trans')return ['mid','Условно допустимо: композиция перестановок может упрощаться.'];
+ return ['good','Допустимо в строковой модели CipherTree; это не доказывает криптографическую стойкость.'];
+}
+
+function render(){let el=document.getElementById('chain');el.innerHTML=chain.length?chain.map((m,i)=>(i?'<span class="arrow">→</span>':'')+`<span class="node">${i+1}. ${m.name} <small style="color:#aabbd0">${m.key||'без ключа'}</small></span>`).join(''):'<span class="empty">Пустая цепочка</span>';let c=document.getElementById('compat');if(!chain.length){c.className='status';c.textContent='Совместимость: —'}else if(chain.length===1){c.className='status good';c.textContent='Подходит · Первый этап добавлен. Добавьте следующий для оценки перехода.'}else{let v=compatibility(chain.at(-2),chain.at(-1));c.className='status '+v[0];c.textContent=v[1]}analyze();renderTree();renderStrength()}
+function alphabet(ch){if(kaz.includes(ch))return kaz;if(cyr.includes(ch))return cyr;return latin}
+function shift(t,n,dec=false){return [...t].map(ch=>{let u=ch.toUpperCase(),a=alphabet(u),i=a.indexOf(u);if(i<0)return ch;let v=a[(i+(dec?-n:n)+a.length*100)%a.length];return ch===u?v:v.toLowerCase()}).join('')}
+function atbash(t){return [...t].map(ch=>{let u=ch.toUpperCase(),a=alphabet(u),i=a.indexOf(u);if(i<0)return ch;let v=a[a.length-1-i];return ch===u?v:v.toLowerCase()}).join('')}
+function vig(t,key,dec){key=(key||'KEY').toUpperCase().replace(/[^A-ZА-ЯӘҒҚҢӨҰҮҺІ]/g,'')||'KEY';let p=0;return [...t].map(ch=>{let u=ch.toUpperCase(),a=alphabet(u),i=a.indexOf(u);if(i<0)return ch;let ka=alphabet(key[p%key.length]),k=ka.indexOf(key[p%key.length]);if(k<0)k=0;p++;let v=a[(i+(dec?-k:k)+a.length*100)%a.length];return ch===u?v:v.toLowerCase()}).join('')}
+function rail(t,n,dec){n=Math.max(2,Math.min(8,parseInt(n)||3));let chars=[...t],pat=[],r=0,d=1;for(let i=0;i<chars.length;i++){pat.push(r);if(r===0)d=1;if(r===n-1)d=-1;r+=d}if(!dec){let rows=Array.from({length:n},()=>[]);chars.forEach((c,i)=>rows[pat[i]].push(c));return rows.map(x=>x.join('')).join('')}let rows=Array.from({length:n},(_,j)=>pat.filter(x=>x===j).length),parts=[],p=0;rows.forEach(len=>{parts.push(chars.slice(p,p+len));p+=len});let ix=Array(n).fill(0);return pat.map(x=>parts[x][ix[x]++]).join('')}
+function col(t,key,dec){key=(key||'ZEBRA').toUpperCase().replace(/\s/g,'')||'KEY';let order=[...key].map((c,i)=>({c,i})).sort((a,b)=>a.c.localeCompare(b.c)||a.i-b.i).map(x=>x.i);if(!dec){let o='';order.forEach(c=>{for(let i=c;i<t.length;i+=key.length)o+=t[i]});return o}let lens=Array(key.length).fill(0);for(let i=0;i<t.length;i++)lens[i%key.length]++;let cols=Array(key.length),p=0;order.forEach(c=>{cols[c]=[...t.slice(p,p+lens[c])];p+=lens[c]});let o='';for(let r=0;r<Math.ceil(t.length/key.length);r++)for(let c=0;c<key.length;c++)if(cols[c][r])o+=cols[c][r];return o}
+
+// BDCrypt — точная реализация предоставленного автором Python-кода.
+// Сохраняются его особенности: удаляются обычные пробелы, текст переводится
+// в верхний регистр, неизвестные символы пропускаются. Таблица намеренно
+// не «улучшается» и не нормализуется.
+const BDCryptEnglishToMath = {
+  A:String.raw`/-\ `, B:String.raw`/3`, C:String.raw`(`, D:String.raw`/)`,
+  E:String.raw`[-`, F:String.raw`_|-`, G:String.raw`(-`, H:String.raw`|-|`,
+  I:String.raw`_|_`, J:String.raw`_/`, K:String.raw`|<`, L:String.raw`|_`,
+  M:String.raw`/>\\ `, N:String.raw`|\\|`, O:String.raw`()`, P:String.raw`/0`,
+  Q:String.raw`(\\)`, R:String.raw`/0\\ `, S:String.raw`0/2\\0/2`, T:String.raw`_|`,
+  U:String.raw`\\_|`, V:String.raw`\\/`, W:String.raw`2\\/`, X:String.raw`/\\ `,
+  Y:String.raw`\\_/`, Z:String.raw`7_`,
+  SHCH:String.raw`|_|_|_`, SH:String.raw`|_|_|`, YA:String.raw`/0|`,
+  IU:String.raw`|-0`, IE:String.raw`-)`, MZ:String.raw`|0`, TZ:String.raw`_|0`,
+  YO:String.raw`2.[-`, ZH:String.raw`|/|\\|`, CH:String.raw`(|`, KI:String.raw`|\\_|`
+};
+const BDCryptRuMap = {
+  'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ж':'ZH','З':'Z','И':'I',
+  'Й':'KI','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'C',
+  'Т':'T','У':'U','Ф':'F','Х':'H','Ц':'S','Ч':'CH','Ы':'Y','Э':'IE','Ю':'IU',
+  'Я':'YA','Ш':'SH','Щ':'SHCH','Ь':'MZ','Ъ':'TZ','Ё':'YO'
+};
+function bdcryptEncode(input) {
+  const cleanText = input.replace(/ /g, '').toUpperCase();
+  const mathOutput = [];
+  for (const char of cleanText) {
+    if (Object.prototype.hasOwnProperty.call(BDCryptRuMap, char)) {
+      const engChar = BDCryptRuMap[char];
+      const mathChar = BDCryptEnglishToMath[engChar] ?? engChar;
+      mathOutput.push(mathChar);
+    }
+  }
+  return mathOutput.join('');
+}
+function bdcryptDecode() {
+  throw new Error('В исходном алгоритме BDCrypt предусмотрено только шифрование. Однозначное расшифрование невозможно: пробелы и регистр удаляются, а неизвестные символы пропускаются.');
+}
+
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return Math.abs(a)}
+function modInverse(a,m){for(let x=1;x<m;x++)if((a*x)%m===1)return x;return null}
+function affine(t,key,dec){
+ let [aa,bb]=String(key||'5,8').split(',').map(x=>parseInt(x,10));
+ if(!Number.isFinite(aa)||!Number.isFinite(bb))throw new Error('Для аффинного шифра задайте числа a и b.');
+ return [...t].map(ch=>{
+   const u=ch.toUpperCase(),a=alphabet(u),i=a.indexOf(u);if(i<0)return ch;
+   const n=a.length;if(gcd(aa,n)!==1)throw new Error(`Параметр a=${aa} должен быть взаимно простым с длиной алфавита ${n}.`);
+   const inv=modInverse(((aa%n)+n)%n,n);let v;
+   if(dec)v=(((inv*(i-bb))%n)+n)%n;else v=((aa*i+bb)%n+n)%n;
+   const out=a[v];return ch===u?out:out.toLowerCase();
+ }).join('');
+}
+function transform(t,m,dec){switch(m.id){case'caesar':return shift(t,Number.isFinite(parseInt(m.key,10))?parseInt(m.key,10):3,dec);case'atbash':return atbash(t);case'rot13':return shift(t,Number.isFinite(parseInt(m.key,10))?parseInt(m.key,10):13,dec);case'vigenere':return vig(t,m.key,dec);case'reverse':return [...t].reverse().join('');case'rail':return rail(t,m.key,dec);case'rail2':return rail(t,parseInt(m.key)||2,dec);case'column':return col(t,m.key,dec);case'base64':return dec?decodeURIComponent(escape(atob(t))):btoa(unescape(encodeURIComponent(t)));case'hex':return dec?decodeURIComponent([...t.match(/../g)||[]].map(x=>'%'+x).join('')):[...new TextEncoder().encode(t)].map(x=>x.toString(16).padStart(2,'0')).join('');case'binary':return dec?new TextDecoder().decode(new Uint8Array(t.trim().split(/\s+/).filter(Boolean).map(x=>parseInt(x,2)))):[...new TextEncoder().encode(t)].map(x=>x.toString(2).padStart(8,'0')).join(' ');case'url':return dec?decodeURIComponent(t):encodeURIComponent(t);case'bdcrypt':return dec?bdcryptDecode(t):bdcryptEncode(t);case'rot47':{let raw=Number.isFinite(parseInt(m.key,10))?parseInt(m.key,10):47,k=((raw%94)+94)%94;return [...t].map(c=>{let n=c.charCodeAt(0);return n>=33&&n<=126?String.fromCharCode(33+(n-33+(dec?-k:k)+94)%94):c}).join('')}case'morse':{let d={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',' ':'/'};let rev=Object.fromEntries(Object.entries(d).map(([k,v])=>[v,k]));let sep=m.key===undefined?' ':m.key;return dec?t.split(sep||' ').map(x=>rev[x]||'').join(''):t.toUpperCase().split('').map(x=>d[x]||'').join(sep||' ')}case'bacon':{let a=latin;return dec?t.split(/\s+/).map(x=>a[parseInt(x,2)]||'?').join(''):[...t.toUpperCase()].filter(x=>a.includes(x)).map(x=>a.indexOf(x).toString(2).padStart(5,'0')).join(' ')}case'polybius':{let a='ABCDEFGHIKLMNOPQRSTUVWXYZ';return dec?t.match(/\d{2}/g)?.map(x=>a[(+x[0]-1)*5+(+x[1]-1)]||'?').join('')||'':[...t.toUpperCase()].map(x=>{let i=a.indexOf(x==='J'?'I':x);return i<0?x:String(Math.floor(i/5)+1)+(i%5+1)}).join(' ')}case'affine':return affine(t,m.key,dec);default:return t}}
+
+function b64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function aesKey(password,salt){if(!password)throw new Error('Для AES-256-GCM задайте пароль в поле «Ключ или параметр».');const enc=new TextEncoder();const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bdcryptV2Encrypt(text,password){
+ if(!password||password.length<12)throw new Error('Для BDCrypt v2 задайте уникальную парольную фразу длиной не менее 12 символов.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await aesKey(password,salt);
+ const data=new TextEncoder().encode(text),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},key,data);
+ return 'BDCV2.'+[salt,iv,new Uint8Array(cipher)].map(b64).join('.');
+}
+async function bdcryptV2Decrypt(payload,password){
+ if(!crypto?.subtle)throw new Error('Web Crypto недоступен. Откройте сайт в современном браузере через localhost или HTTPS.');
+ const parts=payload.split('.');
+ if(parts.length!==4||parts[0]!=='BDCV2')throw new Error('Неверный формат BDCrypt v2. Ожидается результат BDCrypt v2.');
+ const salt=unb64(parts[1]),iv=unb64(parts[2]),cipher=unb64(parts[3]),key=await aesKey(password,salt);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,tagLength:128},key,cipher);
+ return new TextDecoder().decode(plain);
+}
+async function aesEncrypt(text,password){if(!crypto?.subtle)throw new Error('Web Crypto недоступен. Откройте сайт в современном браузере через localhost или HTTPS.');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await aesKey(password,salt),data=new TextEncoder().encode(text),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},key,data);return 'CTAES1.'+[salt,iv,new Uint8Array(cipher)].map(b64).join('.')}
+async function aesDecrypt(payload,password){if(!crypto?.subtle)throw new Error('Web Crypto недоступен. Откройте сайт в современном браузере через localhost или HTTPS.');const parts=payload.split('.');if(parts.length!==4||parts[0]!=='CTAES1')throw new Error('Неверный формат AES-данных. Вставьте результат шифрования AES-256-GCM.');const salt=unb64(parts[1]),iv=unb64(parts[2]),cipher=unb64(parts[3]),key=await aesKey(password,salt),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,tagLength:128},key,cipher);return new TextDecoder().decode(plain)}
+async function encrypt(){let t=document.getElementById('input').value;try{for(const m of chain){t=m.id==='aesgcm'?await aesEncrypt(t,m.key):(m.id==='bdcrypt'?await bdcryptV2Encrypt(t,m.key):transform(t,m,false))}document.getElementById('output').textContent=t||'(пустой результат)'}catch(e){document.getElementById('output').textContent='Ошибка: '+e.message}}
+async function decrypt(){let t=document.getElementById('output').textContent;try{for(const m of [...chain].reverse()){t=m.id==='aesgcm'?await aesDecrypt(t,m.key):(m.id==='bdcrypt'?await bdcryptV2Decrypt(t,m.key):transform(t,m,true))}document.getElementById('output').textContent=t}catch(e){document.getElementById('output').textContent='Ошибка обратного преобразования: '+e.message}}
+function copyOut(){navigator.clipboard?.writeText(document.getElementById('output').textContent).then(()=>document.getElementById('copied').textContent='Скопировано').catch(()=>document.getElementById('copied').textContent='Копирование недоступно')}
+function analyze(){let el=document.getElementById('analysis');if(!el)return;if(!chain.length){el.textContent='Добавьте методы в конструкторе, чтобы увидеть структурный анализ.';return}let n={sub:0,poly:0,trans:0,encoding:0,modern:0};chain.forEach(m=>n[m.type]=(n[m.type]||0)+1);let w=[];if(n.sub>1)w.push('Несколько одноалфавитных замен могут сводиться к одной замене.');if(n.trans>1)w.push('Несколько перестановок могут быть эквивалентны одной перестановке.');if(n.encoding)w.push('Кодировки меняют представление, но не добавляют секретности.');if(n.modern)w.push('AES-256-GCM — современный самостоятельный алгоритм. Не добавляйте к нему классические шифры: это не повышает доказанную стойкость.');if(!n.poly&&!n.trans)w.push('В цепочке нет сочетания полиалфавитной замены и перестановки.');if(!w.length)w.push('Явных структурных предупреждений в упрощённой модели нет. Это не доказательство стойкости.');el.textContent=`Этапов: ${chain.length}\nОдноалфавитные замены: ${n.sub} · Полиалфавитные: ${n.poly} · Перестановки: ${n.trans} · Кодировки: ${n.encoding} · Современные: ${n.modern}\n\n${w.map(x=>'• '+x).join('\n')}\n\nИтог: суммарная длина ключей не является оценкой реальной стойкости композиции.`}
+
+function updateProtectionMode(){
+ const mode=document.getElementById('protectionMode')?.value||'password';
+ const input=document.getElementById('protectionInput');
+ const label=document.getElementById('protectionInputLabel');
+ if(!input||!label)return;
+ if(mode==='password'){label.textContent='Тестовый пароль';input.placeholder='Не вводи настоящий пароль от аккаунта';input.type=document.getElementById('protectionShow')?.checked?'text':'password';}
+ else{label.textContent='Слово или текст для шифрования';input.placeholder='Например: тестовое сообщение';input.type='text';}
+}
+function evaluateProtection(){
+ const mode=document.getElementById('protectionMode').value;
+ const value=document.getElementById('protectionInput').value;
+ const result=document.getElementById('protectionResult');
+ const rec=document.getElementById('protectionRecommendations');
+ if(!value.trim()){result.textContent='Сначала введи тестовую строку.';rec.textContent='Рекомендации появятся после проверки.';return;}
+ if(mode==='text'){
+   result.innerHTML='<div class="rating good">Рекомендация: хорошая защита при правильном использовании</div><p>Для шифрования введённого текста выбери <b>AES-256-GCM</b>. Это современный аутентифицированный алгоритм из каталога CipherTree. Результат зависит от качества пароля, корректной реализации и сохранности ключа.</p><p>Само слово или его длина не определяют стойкость алгоритма.</p>';
+   rec.innerHTML='<b>Рекомендуемый метод</b><ul><li><b>AES-256-GCM</b> — основной выбор для защиты текста. Используй длинный уникальный пароль и не передавай его вместе с шифртекстом.</li><li><b>BDCrypt</b> — можно выбрать для демонстрации авторского преобразования, но независимая криптографическая стойкость не подтверждена.</li><li><b>Цезарь, Атбаш, Виженер, ROT13, перестановки, Base64 и HEX</b> — учебные методы или кодировки; не подходят для защиты важных данных.</li></ul>';
+   return;
+ }
+ const p=value;
+ const lower=/[a-zа-яё]/.test(p), upper=/[A-ZА-ЯЁ]/.test(p), digit=/\d/.test(p), special=/[^a-zA-Zа-яА-ЯёЁ0-9]/.test(p);
+ const classes=[lower,upper,digit,special].filter(Boolean).length;
+ const common=/(password|qwerty|123456|12345678|admin|letmein|пароль|йцукен|111111|000000)/i.test(p);
+ const repeated=/^(.)\1+$/.test(p);
+ const sequence=/(0123|1234|2345|3456|4567|5678|6789|abcd|qwerty|йцукен)/i.test(p);
+ let label,cls,details;
+ if(p.length<8||common||repeated||sequence){label='Плохая';cls='bad';details='Строка короткая или содержит легко угадываемый шаблон. Её не стоит использовать как пароль.';}
+ else if(p.length<12||classes<2){label='Сомнительная';cls='doubt';details='Есть базовые признаки сложности, но длины или разнообразия символов недостаточно для уверенной рекомендации.';}
+ else if(p.length>=16&&classes>=3){label='Отличная по базовым признакам';cls='excellent';details='Длина и разнообразие выглядят хорошо. Это всё равно не подтверждает случайность: фраза из известных слов или личных данных может быть предсказуемой.';}
+ else if(p.length>=12&&classes>=2){label='Хорошая';cls='good';details='Строка проходит базовые правила по длине и разнообразию, но это не гарантия устойчивости к угадыванию.';}
+ else{label='Сомнительная';cls='doubt';details='Лучше увеличить длину и использовать непредсказуемую комбинацию.';}
+ result.innerHTML='<div class="rating '+cls+'">Оценка: '+label+'</div><p>'+details+'</p><p>Проверены длина, разнообразие символов и несколько очевидных шаблонов. Текст не отправляется на сервер и не сохраняется платформой.</p>';
+ rec.innerHTML='<b>Рекомендации для пароля аккаунта</b><ul><li>Создавай отдельный случайный пароль для каждого сайта, желательно с помощью менеджера паролей.</li><li>Предпочитай длинную случайную строку или парольную фразу; не используй имена, даты рождения и знакомые слова.</li><li>Включи многофакторную аутентификацию или passkey, если сервис поддерживает.</li><li><b>Не шифруй пароль аккаунта шифрами CipherTree.</b> Для хранения паролей нужны менеджер паролей и надёжное хеширование на стороне сервиса, а не Цезарь, BDCrypt или AES поверх самого пароля.</li></ul><b>Если цель — зашифровать сообщение:</b> выбери AES-256-GCM. BDCrypt и классические методы подходят для учебных экспериментов, но не для защиты важных секретов.';
+}
+
+init();
+</script></body></html>
